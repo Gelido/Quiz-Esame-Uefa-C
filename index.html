@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz UEFA C — Allenamento Interattivo</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --ok-text: #14532d;
+      --err: #dc2626;
+      --err-soft: #fee2e2;
+      --err-text: #7f1d1d;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263244;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --ok-text: #bbf7d0;
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.16);
+      --err-text: #fecaca;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 14px 36px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-val.err { color: var(--err); }
+    .stat-val.ok { color: var(--ok); }
+
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.96rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .size-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, opacity 0.15s;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--err);
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-height: 40px;
+      margin-top: 8px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0ea5e9);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.48;
+      margin-bottom: 18px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      min-height: 54px;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option:active:not(:disabled) { transform: scale(0.99); }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok-text);
+    }
+
+    .option.correct .opt-letter {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+
+    .option.wrong {
+      background: var(--err-soft);
+      border-color: var(--err);
+      color: var(--err-text);
+    }
+
+    .option.wrong .opt-letter {
+      background: var(--err);
+      border-color: var(--err);
+      color: #fff;
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 15px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .explanation.ok {
+      display: block;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok);
+      color: var(--ok-text);
+    }
+
+    .explanation.err {
+      display: block;
+      background: var(--err-soft);
+      border: 1px solid var(--err);
+      color: var(--err-text);
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .nav-row .btn-secondary { margin-top: 0; }
+
+    .score-circle {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      margin: 12px auto 14px;
+      background: var(--primary-soft);
+      border: 6px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-circle strong { font-size: 2rem; line-height: 1; color: var(--primary); }
+    .score-circle span { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">UC</div>
+        <div>
+          <h1>Quiz UEFA C</h1>
+          <p>Test rapidi mobile • Opzioni mischiate</p>
+        </div>
+      </div>
+      <button id="themeBtn" class="icon-btn" title="Cambia tema">🌙</button>
+    </header>
+
+    <!-- MENU -->
+    <section id="menuView" class="card">
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-val" id="statTotalQ">0</div>
+          <div class="stat-lbl">Domande</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val ok" id="statAcc">0%</div>
+          <div class="stat-lbl">Precisione</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val err" id="statWrong">0</div>
+          <div class="stat-lbl">Da ripassare</div>
+        </div>
+      </div>
+
+      <label class="field-label" for="sectionSelect">Scegli la sezione</label>
+      <select id="sectionSelect">
+        <option value="all">Tutte le sezioni (Mix completo)</option>
+      </select>
+
+      <label class="field-label">Lunghezza del test</label>
+      <div class="size-pills">
+        <button class="pill" data-size="10">10 Flash</button>
+        <button class="pill active" data-size="20">20 Rapido</button>
+        <button class="pill" data-size="50">50 Completo</button>
+      </div>
+
+      <button id="startBtn" class="btn btn-primary">Inizia Test</button>
+      <button id="retryGlobalBtn" class="btn btn-secondary">Ripassa errori salvati (0)</button>
+      <button id="resetBtn" class="btn btn-ghost">Azzera statistiche salvate</button>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quizView" class="card hidden">
+      <div class="quiz-meta">
+        <span id="qCounter">Domanda 1 di 20</span>
+        <span id="liveScore">✓ 0 &nbsp; ✗ 0</span>
+      </div>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <span class="badge" id="qBadge">Sezione</span>
+      <div class="question-text" id="qText"></div>
+      <div class="options" id="optionsBox"></div>
+      <div class="explanation" id="expBox"></div>
+      <div class="nav-row">
+        <button id="quitBtn" class="btn btn-secondary">Menu</button>
+        <button id="nextBtn" class="btn btn-primary" disabled>Avanti →</button>
+      </div>
+    </section>
+
+    <!-- RISULTATO -->
+    <section id="resultView" class="card hidden" style="text-align:center;">
+      <h2 style="margin:0 0 6px;">Test Completato!</h2>
+      <div class="score-circle">
+        <strong id="resScore">0/20</strong>
+        <span id="resPct">0%</span>
+      </div>
+      <p id="resMsg" style="color:var(--muted); margin:0 0 20px;"></p>
+      <button id="retrySessionBtn" class="btn btn-primary">Ripassa solo gli errori di questo test</button>
+      <button id="backHomeBtn" class="btn btn-secondary">Torna al Menu</button>
+    </section>
+  </div>
+
+  <!-- Database esterno delle 200 domande -->
+  <script src="domande.js"></script>
+  <script>
+    const STORE_KEY = "uefac_app_v2";
+    const THEME_KEY = "uefac_theme_v2";
+
+    const BANK = Array.isArray(window.QUESTIONS) ? window.QUESTIONS : [];
+    let state = JSON.parse(localStorage.getItem(STORE_KEY) || '{"seen":0,"ok":0,"wrong":[]}');
+    let selectedSize = 20;
+    let session = [];
+    let idx = 0;
+    let sOk = 0;
+    let sErr = 0;
+    let sWrong = [];
+
+    const menuView = document.getElementById("menuView");
+    const quizView = document.getElementById("quizView");
+    const resultView = document.getElementById("resultView");
+    const sectionSelect = document.getElementById("sectionSelect");
+    const themeBtn = document.getElementById("themeBtn");
+
+    // Tema chiaro/scuro
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+      localStorage.setItem(THEME_KEY, t);
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    themeBtn.onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+    // Popola sezioni
+    function initSections() {
+      const counts = {};
+      BANK.forEach(q => { counts[q.sec] = (counts[q.sec] || 0) + 1; });
+      Object.keys(counts).forEach(sec => {
+        const opt = document.createElement("option");
+        opt.value = sec;
+        opt.textContent = `${sec} (${counts[sec]})`;
+        sectionSelect.appendChild(opt);
+      });
+      document.getElementById("statTotalQ").textContent = BANK.length;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function updateStats() {
+      const acc = state.seen ? Math.round((state.ok / state.seen) * 100) : 0;
+      document.getElementById("statAcc").textContent = `${acc}%`;
+      document.getElementById("statWrong").textContent = state.wrong.length;
+      const btn = document.getElementById("retryGlobalBtn");
+      btn.textContent = `Ripassa errori salvati (${state.wrong.length})`;
+      btn.disabled = state.wrong.length === 0;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    document.querySelectorAll(".pill").forEach(p => {
+      p.onclick = () => {
+        document.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        selectedSize = parseInt(p.dataset.size, 10);
+      };
+    });
+
+    function startSession(pool) {
+      if (!pool.length) return;
+      session = shuffle(pool);
+      idx = 0; sOk = 0; sErr = 0; sWrong = [];
+      menuView.classList.add("hidden");
+      resultView.classList.add("hidden");
+      quizView.classList.remove("hidden");
+      renderQ();
+    }
+
+    function renderQ() {
+      const item = session[idx];
+      document.getElementById("qCounter").textContent = `Domanda ${idx + 1} di ${session.length}`;
+      document.getElementById("liveScore").textContent = `✓ ${sOk}  ✗ ${sErr}`;
+      document.getElementById("progressBar").style.width = `${(idx / session.length) * 100}%`;
+      document.getElementById("qBadge").textContent = item.sec;
+      document.getElementById("qText").textContent = item.q;
+
+      const box = document.getElementById("optionsBox");
+      const exp = document.getElementById("expBox");
+      const nextBtn = document.getElementById("nextBtn");
+      box.innerHTML = "";
+      exp.className = "explanation";
+      exp.innerHTML = "";
+      nextBtn.disabled = true;
+
+      // Mischia le opzioni ogni volta
+      const mapped = shuffle(item.o.map((text, i) => ({ text, isCorrect: i === item.a })));
+      const letters = ["A", "B", "C", "D"];
+
+      mapped.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "option";
+        b.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt.text}</span>`;
+        b.onclick = () => answerQ(opt.isCorrect, b, mapped);
+        box.appendChild(b);
+      });
+    }
+
+    function answerQ(isCorrect, clicked, mapped) {
+      const item = session[idx];
+      const buttons = [...document.querySelectorAll("#optionsBox .option")];
+      buttons.forEach(b => b.disabled = true);
+
+      const bankIdx = BANK.indexOf(item);
+      state.seen++;
+
+      const exp = document.getElementById("expBox");
+      if (isCorrect) {
+        clicked.classList.add("correct");
+        sOk++; state.ok++;
+        state.wrong = state.wrong.filter(w => w !== bankIdx);
+        exp.className = "explanation ok";
+        exp.innerHTML = `<strong>✓ Esatto!</strong><br>${item.exp}`;
+      } else {
+        clicked.classList.add("wrong");
+        const correctPos = mapped.findIndex(m => m.isCorrect);
+        if (correctPos >= 0) buttons[correctPos].classList.add("correct");
+        sErr++;
+        sWrong.push(item);
+        if (bankIdx !== -1 && !state.wrong.includes(bankIdx)) state.wrong.push(bankIdx);
+        exp.className = "explanation err";
+        exp.innerHTML = `<strong>✗ Sbagliata</strong><br>${item.exp}`;
+      }
+
+      saveState();
+      document.getElementById("liveScore").textContent = `✓ ${sOk}  ✗ ${sErr}`;
+      document.getElementById("nextBtn").disabled = false;
+    }
+
+    document.getElementById("startBtn").onclick = () => {
+      const sec = sectionSelect.value;
+      const pool = sec === "all" ? BANK : BANK.filter(q => q.sec === sec);
+      startSession(shuffle(pool).slice(0, selectedSize));
+    };
+
+    document.getElementById("retryGlobalBtn").onclick = () => {
+      startSession(state.wrong.map(i => BANK[i]).filter(Boolean));
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      state = { seen: 0, ok: 0, wrong: [] };
+      saveState();
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      idx++;
+      if (idx < session.length) {
+        renderQ();
+      } else {
+        document.getElementById("progressBar").style.width = "100%";
+        quizView.classList.add("hidden");
+        resultView.classList.remove("hidden");
+        const pct = Math.round((sOk / session.length) * 100);
+        document.getElementById("resScore").textContent = `${sOk}/${session.length}`;
+        document.getElementById("resPct").textContent = `${pct}%`;
+        document.getElementById("resMsg").textContent = pct >= 80
+          ? "Ottimo risultato! Stai fissando bene i concetti."
+          : "Buon allenamento: ripassa subito gli errori qui sotto.";
+        document.getElementById("retrySessionBtn").disabled = sWrong.length === 0;
+      }
+    };
+
+    document.getElementById("quitBtn").onclick = () => { quizView.classList.add("hidden"); menuView.classList.remove("hidden"); };
+    document.getElementById("backHomeBtn").onclick = () => { resultView.classList.add("hidden"); menuView.classList.remove("hidden"); };
+    document.getElementById("retrySessionBtn").onclick = () => startSession(sWrong);
+
+    initSections();
+    updateStats();
+  </script>
+</body>
+</html>
